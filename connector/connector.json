@@ -1,0 +1,76 @@
+{
+  "id": "phone",
+  "name": "Phone MCP",
+  "short": "PH",
+  "order": 30,
+  "description": "Claude sees your phone's specs, battery, storage, network and apps, and can use the controls you allow.",
+  "services": [
+    { "name": "phone-mcp@SFX@", "label": "Phone MCP server" },
+    { "name": "phone-mcp-gate@SFX@", "label": "Login gate" },
+    { "name": "phone-mcp-funnel@SFX@", "label": "Tailscale Funnel" }
+  ],
+  "settings": [
+    {
+      "title": "Claude's login",
+      "file": "~/.config/phone-mcp-gate/env",
+      "restart": ["phone-mcp-gate@SFX@"],
+      "fields": [
+        { "key": "MCP_GATE_LOGIN_DAYS", "label": "Days until Claude needs the password again", "type": "int", "min": 1, "max": 3650, "help": "1095 = 3 years (default). Counts for new logins; use Sign everyone out to make Claude log in again now." },
+        { "key": "PASSWORD", "label": "Password Claude logs in with", "type": "secret", "security": true, "help": "Empty keeps the current one. At least 12 characters." }
+      ]
+    },
+    {
+      "title": "What Claude can see",
+      "file": "~/.config/phone-mcp/env",
+      "fields": [
+        { "key": "PHONE_MCP_SHOW_SPECS", "label": "Hardware specs", "type": "bool" },
+        { "key": "PHONE_MCP_SHOW_LIVE", "label": "Battery, storage, temperature", "type": "bool" },
+        { "key": "PHONE_MCP_SHOW_NETWORK", "label": "Network (Wi-Fi, mobile)", "type": "bool" },
+        { "key": "PHONE_MCP_SHOW_APPS", "label": "Installed apps", "type": "bool" },
+        { "key": "PHONE_MCP_HIDE_ADDRESSES", "label": "Hide IP and MAC addresses", "type": "bool" },
+        { "key": "PHONE_MCP_HIDE_CARRIER", "label": "Hide mobile carrier", "type": "bool" },
+        { "key": "PHONE_MCP_HIDE_IDS", "label": "Hide phone IDs", "type": "bool" }
+      ]
+    },
+    {
+      "title": "What Claude can do (off / free / ask = you tap Allow first)",
+      "file": "~/.config/phone-mcp/env",
+      "fields": [
+        { "key": "PHONE_MCP_CONTROL_BRIGHTNESS", "label": "Brightness", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_VOLUME", "label": "Volume", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_FLASHLIGHT", "label": "Flashlight", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_VIBRATE", "label": "Vibrate", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_DND", "label": "Do Not Disturb", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_WIFI", "label": "Wi-Fi", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_BLUETOOTH", "label": "Bluetooth", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_TIMER", "label": "Timer", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_ALARM", "label": "Alarm", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_OPEN_APP", "label": "Open an app", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_SETTINGS_PAGE", "label": "Open a Settings page", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_SCREEN_TIMEOUT", "label": "Screen timeout", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_AUTO_ROTATE", "label": "Auto-rotate", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_BATTERY_SAVER", "label": "Battery saver", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_LOCATION", "label": "Location", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_NFC", "label": "NFC", "type": "enum", "options": ["off", "free", "ask"] }
+      ]
+    },
+    {
+      "title": "More",
+      "file": "~/.config/phone-mcp/env",
+      "restart": ["phone-mcp@SFX@"],
+      "fields": [
+        { "key": "PHONE_MCP_APPROVAL_SECONDS", "label": "Seconds to tap Allow", "type": "int", "min": 10, "max": 600 },
+        { "key": "PHONE_MCP_CLOCK_PACKAGE", "label": "Clock app (empty = any)", "type": "string", "pattern": "[A-Za-z0-9_.]*" },
+        { "key": "PHONE_MCP_TIMER_FALLBACK", "label": "Own timer if the Clock app doesn't take it", "type": "bool" },
+        { "key": "PHONE_MCP_LOG_LEVEL", "label": "Log level", "type": "enum", "options": ["info", "debug"] }
+      ]
+    }
+  ],
+  "actions": [
+    { "id": "test-data", "label": "Test all phone data", "category": "status", "command": ["~/bin/phone-mcp", "check", "data"], "timeout": 120 },
+    { "id": "shizuku-status", "label": "Shizuku status", "category": "status", "command": ["~/bin/amcp-tool", "shizuku-status"], "show_if_exists": "~/bin/rish" },
+    { "id": "shizuku-install", "label": "Install Shizuku", "help": "Needed for Wi-Fi, Bluetooth, Do Not Disturb, timers and per-app storage.", "category": "security", "command": ["~/bin/amcp-tool", "shizuku"], "show_if_missing": "~/bin/rish" },
+    { "id": "shizuku-finish", "label": "Finish Shizuku setup", "category": "security", "command": ["~/bin/amcp-tool", "shizuku-finish"], "show_if_missing": "~/bin/rish" },
+    { "id": "logout", "label": "Sign everyone out", "help": "Claude needs the password again.", "category": "security", "command": ["~/bin/amcp-tool", "logout", "phone-mcp"], "confirm": true }
+  ]
+}
