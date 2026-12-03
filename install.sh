@@ -28,6 +28,7 @@ write_env_keys() { # keeps your settings when you install again
 		kv+=("PHONE_MCP_CONTROL_${c^^}=ask")
 	done
 	for c in timer alarm open_app settings_page; do kv+=("PHONE_MCP_CONTROL_${c^^}=free"); done
+	kv+=("PHONE_MCP_CONTROL_HOTSPOT=off") # experimental
 	write_env "$f" "${kv[@]}"
 }
 

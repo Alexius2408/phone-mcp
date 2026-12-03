@@ -532,6 +532,9 @@ func (s *Server) changeSetting(ctx context.Context, args map[string]any) (any, e
 	}
 	return s.runControl(ctx, name, what, func(ctx context.Context) (string, error) {
 		if name == "hotspot" {
+			if err := s.ensureHotspotHelper(ctx, cfg.HotspotDex); err != nil {
+				return "", err
+			}
 			return hotspotResult(s.rishWait(ctx, cmd, hotspotWait))
 		}
 		out, err := s.rish(ctx, cmd)
@@ -720,7 +723,7 @@ func hotspotResult(out string, err error) (string, error) {
 		}
 		low := strings.ToLower(out)
 		if strings.Contains(low, "classnotfound") || strings.Contains(low, "no such file") || strings.Contains(low, "dalvik") {
-			return "", errors.New("the hotspot helper is missing on the phone (/data/local/tmp/phone-hotspot.dex): turn the hotspot helper on again with the settings app button Set up hotspot helper")
+			return "", errors.New("the hotspot helper is missing on the phone (/data/local/tmp/phone-mcp-hotspot.dex): it is set up again automatically next time")
 		}
 		return "", errors.New("hotspot helper gave no result: " + strings.TrimSpace(out))
 	}

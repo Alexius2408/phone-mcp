@@ -27,13 +27,14 @@ const (
 // controlNames are the controls the connector knows, in display order.
 var controlNames = []string{"brightness", "volume", "flashlight", "vibrate", "dnd", "wifi", "bluetooth",
 	"timer", "alarm", "open_app", "settings_page",
-	"screen_timeout", "auto_rotate", "battery_saver", "location", "nfc"} // hotspot: coming soon
+	"screen_timeout", "auto_rotate", "battery_saver", "hotspot", "location", "nfc"}
 
 // settingNames are the controls that change_setting handles.
-var settingNames = []string{"screen_timeout", "auto_rotate", "battery_saver", "location", "nfc"} // hotspot: coming soon
+var settingNames = []string{"screen_timeout", "auto_rotate", "battery_saver", "hotspot", "location", "nfc"}
 
 // controlDefaults: harmless actions run at once, everything else asks.
-var controlDefaults = map[string]Mode{"timer": ModeFree, "alarm": ModeFree, "open_app": ModeFree, "settings_page": ModeFree}
+var controlDefaults = map[string]Mode{"timer": ModeFree, "alarm": ModeFree, "open_app": ModeFree, "settings_page": ModeFree,
+	"hotspot": ModeOff} // experimental
 
 // Config holds everything read from ~/.config/phone-mcp/env.
 type Config struct {
@@ -179,10 +180,10 @@ func loadConfig(envFile string) (*Config, error) {
 	}
 	c.TimerFallback = boolean("PHONE_MCP_TIMER_FALLBACK", true)
 
-	c.HotspotDex = get("PHONE_MCP_HOTSPOT_DEX", "/data/local/tmp/phone-hotspot.dex")
+	c.HotspotDex = get("PHONE_MCP_HOTSPOT_DEX", "/data/local/tmp/phone-mcp-hotspot.dex")
 	if !dexPathRe.MatchString(c.HotspotDex) {
 		errs = append(errs, "PHONE_MCP_HOTSPOT_DEX must be a .dex file in /data/local/tmp")
-		c.HotspotDex = "/data/local/tmp/phone-hotspot.dex"
+		c.HotspotDex = "/data/local/tmp/phone-mcp-hotspot.dex"
 	}
 
 	if len(errs) > 0 {

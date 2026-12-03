@@ -38,7 +38,7 @@ I often asked Claude things like "can my phone run this game?" or "why is my sto
 - Do Not Disturb, Wi-Fi, Bluetooth
 - Timers and alarms, open an app or a Settings page
 - Screen timeout, auto-rotate, battery saver, location, NFC
-- Hotspot: coming soon
+- Hotspot on/off (experimental, off by default)
 
 Your phone number, IMEI, IP and MAC addresses and your carrier are hidden.
 
@@ -57,6 +57,16 @@ It also installs the [settings app](https://github.com/Alexius2408/mcp-settings)
 At the end you add the connector in Claude: **Settings → Connectors → Add custom connector**, with the address the installer shows you.
 
 > **Adding it in Claude:** leave everything else (advanced settings, OAuth client ID/secret, headers) empty, just as it is. If it doesn't connect, tap **Connect** again – a new address often needs a moment, so 5 to 10 tries are normal. If it still doesn't work after that, something is broken: check the connector's **Logs** tab in the settings app.
+
+## Uninstall
+
+Open Termux and run:
+
+```
+curl -fsSL https://raw.githubusercontent.com/Alexius2408/phone-mcp/main/uninstall.sh | bash
+```
+
+It removes Phone MCP step by step, the same way it was installed: services, programs, settings, logins and logs. At the end it shows you how to remove the connector in Claude and the machine in Tailscale.
 
 ## How it works
 

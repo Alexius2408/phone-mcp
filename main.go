@@ -39,7 +39,7 @@ func usage() {
 usage:
   phone-mcp serve                      run the MCP server (runit service)
   phone-mcp new-token                  print a random token for PHONE_MCP_TOKEN
-  phone-mcp check shizuku|data|log|timers    checks for the settings app
+  phone-mcp check shizuku|data|log|timers|hotspot    checks for the settings app
   phone-mcp approve ID CODE allow|deny used by the approval notification
   phone-mcp version
 `)
@@ -192,6 +192,19 @@ func check(what string) int {
 			fmt.Println("✓ apps (Shizuku)")
 		}
 		if fails > 0 {
+			return 1
+		}
+		return 0
+	case "hotspot":
+		if err := s.ensureHotspotHelper(ctx, cfg.HotspotDex); err != nil {
+			fmt.Println(err)
+			return 1
+		}
+		out, err := s.rishWait(ctx, "CLASSPATH="+cfg.HotspotDex+" app_process /system/bin PhoneHotspot info 2>&1", hotspotWait)
+		fmt.Println("helper ok: " + cfg.HotspotDex)
+		fmt.Println(strings.TrimSpace(out))
+		if err != nil {
+			fmt.Println(err)
 			return 1
 		}
 		return 0

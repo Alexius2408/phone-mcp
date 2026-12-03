@@ -50,6 +50,7 @@
         { "key": "PHONE_MCP_CONTROL_SCREEN_TIMEOUT", "label": "Screen timeout", "type": "enum", "options": ["off", "free", "ask"] },
         { "key": "PHONE_MCP_CONTROL_AUTO_ROTATE", "label": "Auto-rotate", "type": "enum", "options": ["off", "free", "ask"] },
         { "key": "PHONE_MCP_CONTROL_BATTERY_SAVER", "label": "Battery saver", "type": "enum", "options": ["off", "free", "ask"] },
+        { "key": "PHONE_MCP_CONTROL_HOTSPOT", "label": "Hotspot (experimental)", "type": "enum", "options": ["off", "free", "ask"], "help": "Uses your saved hotspot name and password. Needs Shizuku; refused without mobile data." },
         { "key": "PHONE_MCP_CONTROL_LOCATION", "label": "Location", "type": "enum", "options": ["off", "free", "ask"] },
         { "key": "PHONE_MCP_CONTROL_NFC", "label": "NFC", "type": "enum", "options": ["off", "free", "ask"] }
       ]
